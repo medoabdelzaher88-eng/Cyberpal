@@ -275,54 +275,64 @@
   const authEmail = $("#auth-email");
   const authPassword = $("#auth-password");
   const authError = $("#auth-error");
+  const authNotice = $("#auth-setup-notice");
+  const supabaseConfig = window.CYBERPAL_SUPABASE_CONFIG || {};
+  const supabaseConfigured = Boolean(
+    window.supabase?.createClient
+    && /^https:\/\/[^/]+\.supabase\.co$/i.test(supabaseConfig.url || "")
+    && supabaseConfig.anonKey
+    && !String(supabaseConfig.anonKey).startsWith("YOUR_"),
+  );
+  const supabaseClient = supabaseConfigured
+    ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey)
+    : null;
+  const firstAdminEmail = String(supabaseConfig.firstAdminEmail || "").trim().toLowerCase();
   let authMode = "signup";
+  let currentUser = null;
+  let currentProfile = null;
+  let profileLoadId = 0;
 
-  const readStore = (key, fallback) => {
-    try {
-      const value = localStorage.getItem(key);
-      return value ? JSON.parse(value) : fallback;
-    } catch {
-      throw new Error("Browser storage is unavailable. Check your privacy settings and try again.");
-    }
-  };
-
-  const writeStore = (key, value) => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      throw new Error("Couldn’t save this local demo account. Your browser may have storage disabled or full.");
-    }
-  };
-
-  const getSession = () => {
-    try {
-      return readStore("cyberpal-session", null);
-    } catch {
-      return null;
-    }
-  };
+  if (!supabaseConfigured) {
+    authNotice.hidden = false;
+    authNotice.textContent = "Secure sign-in is not connected yet. The site owner needs to finish the Supabase setup before accounts can be created.";
+    $("#auth-submit").disabled = true;
+  }
 
   const updateProfile = () => {
-    const session = getSession();
-    const isSignedIn = Boolean(session?.email);
-    const name = isSignedIn ? session.name || session.email.split("@")[0] : "Guest";
+    const isSignedIn = Boolean(currentUser?.email);
+    const isAdmin = currentProfile?.role === "admin";
+    const name = isSignedIn
+      ? currentProfile?.display_name || currentUser.user_metadata?.name || currentUser.email.split("@")[0]
+      : "Guest";
     $("#profile-name").textContent = name;
     $("#profile-avatar").textContent = (name[0] || "G").toUpperCase();
-    $("#profile-status").textContent = isSignedIn ? "Demo account" : "Local session";
+    $("#profile-status").textContent = isAdmin ? "Administrator" : isSignedIn ? "Member account" : "Not signed in";
     $("#auth-button").textContent = isSignedIn ? "Sign out" : "Sign in";
+    $("#admin-nav-link").hidden = !isAdmin;
+    $("#admin-panel").hidden = !isAdmin;
+    if (!isAdmin) {
+      $("#admin-users-body").innerHTML = '<tr><td colspan="4" class="admin-table-state">Administrator access required.</td></tr>';
+      $("#admin-user-count").textContent = "— users";
+    }
   };
 
   const openAuth = (mode = "signup") => {
     authMode = mode;
     authError.textContent = "";
+    authNotice.hidden = !supabaseConfigured;
+    authNotice.classList.remove("auth-info");
+    if (!supabaseConfigured) {
+      authNotice.textContent = "Secure sign-in is not connected yet. The site owner needs to finish the Supabase setup before accounts can be created.";
+    } else authNotice.textContent = "";
     authForm.reset();
     const isSignup = mode === "signup";
     $("#auth-name-field").hidden = !isSignup;
     $("#auth-name").required = isSignup;
     $("#auth-title").textContent = isSignup ? "Create your account" : "Welcome back";
     $("#auth-eyebrow").textContent = isSignup ? "YOUR SPACE, YOUR PACE" : "GOOD TO SEE YOU AGAIN";
-    $(".auth-description").textContent = isSignup ? "Create a local demo account to personalize your workspace." : "Sign in to your local Cyberpal demo account.";
+    $(".auth-description").textContent = isSignup ? "Create a secure account to personalize your workspace." : "Sign in to your Cyberpal account.";
     $("#auth-submit").textContent = isSignup ? "Create account" : "Sign in";
+    $("#auth-submit").disabled = !supabaseConfigured;
     $("#auth-switch-label").textContent = isSignup ? "Already have an account?" : "New to Cyberpal?";
     $("#auth-switch-button").textContent = isSignup ? "Sign in" : "Create account";
     authPassword.autocomplete = isSignup ? "new-password" : "current-password";
@@ -331,58 +341,156 @@
   };
 
   const closeAuth = () => { authModal.hidden = true; };
-  $("#auth-button").addEventListener("click", () => {
-    if (getSession()) {
-      localStorage.removeItem("cyberpal-session");
-      updateProfile();
-      toast("You’ve signed out of this demo account.");
-    } else openAuth("signup");
-  });
-  $("#profile-button").addEventListener("click", () => {
-    if (getSession()) {
-      localStorage.removeItem("cyberpal-session");
-      updateProfile();
-      toast("You’ve signed out of this demo account.");
-    } else openAuth("signup");
-  });
+  const signOut = async () => {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+      toast(`Couldn’t sign out: ${error.message}`);
+      return;
+    }
+    currentUser = null;
+    currentProfile = null;
+    updateProfile();
+    toast("You’ve signed out of Cyberpal.");
+  };
+  $("#auth-button").addEventListener("click", () => currentUser ? signOut() : openAuth("signup"));
+  $("#profile-button").addEventListener("click", () => currentUser ? signOut() : openAuth("signup"));
   $("#close-auth-button").addEventListener("click", closeAuth);
   authModal.addEventListener("click", (event) => { if (event.target === authModal) closeAuth(); });
   $("#auth-switch-button").addEventListener("click", () => openAuth(authMode === "signup" ? "signin" : "signup"));
 
-  const hashPassword = async (password) => {
-    if (!window.crypto?.subtle) throw new Error("Secure browser crypto isn’t available here. Open Cyberpal on localhost or HTTPS to use demo accounts.");
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
-    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const setAdminUsers = (users) => {
+    $("#admin-user-count").textContent = `${users.length} user${users.length === 1 ? "" : "s"}`;
+    $("#admin-users-body").innerHTML = users.length
+      ? users.map((user) => {
+        const joined = user.created_at ? new Date(user.created_at).toLocaleDateString() : "—";
+        const displayName = user.display_name || user.email.split("@")[0];
+        return `<tr><td>${escapeHTML(displayName)}</td><td>${escapeHTML(user.email)}</td><td><span class="role-badge ${user.role === "admin" ? "role-admin" : ""}">${escapeHTML(user.role)}</span></td><td>${escapeHTML(joined)}</td></tr>`;
+      }).join("")
+      : '<tr><td colspan="4" class="admin-table-state">No accounts yet.</td></tr>';
   };
+
+  const loadAdminUsers = async (loadId) => {
+    $("#admin-error").textContent = "";
+    $("#admin-users-body").innerHTML = '<tr><td colspan="4" class="admin-table-state">Loading accounts…</td></tr>';
+    try {
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id,email,display_name,role,created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      if (loadId !== profileLoadId || currentProfile?.role !== "admin") return;
+      setAdminUsers(data || []);
+    } catch (error) {
+      if (loadId !== profileLoadId) return;
+      $("#admin-users-body").innerHTML = '<tr><td colspan="4" class="admin-table-state">Couldn’t load accounts.</td></tr>';
+      $("#admin-error").textContent = `Admin list unavailable: ${error.message}`;
+    }
+  };
+
+  const loadAccountProfile = async (user) => {
+    const loadId = ++profileLoadId;
+    currentUser = user;
+    currentProfile = null;
+    updateProfile();
+    if (!user || !supabaseClient) return;
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id,email,display_name,role,created_at")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Your profile is missing. The site owner needs to apply the Supabase database setup.");
+      let profile = data;
+
+      if (
+        firstAdminEmail
+        && user.email_confirmed_at
+        && user.email?.toLowerCase() === firstAdminEmail
+        && profile.role !== "admin"
+      ) {
+        const { data: promoted, error: promotionError } = await supabaseClient.rpc("promote_initial_admin");
+        if (promotionError) throw promotionError;
+        if (promoted) {
+          profile = { ...profile, role: "admin" };
+          toast("Administrator access is enabled for your account.");
+        }
+      }
+
+      if (loadId !== profileLoadId) return;
+      currentProfile = profile;
+      updateProfile();
+      if (profile.role === "admin") await loadAdminUsers(loadId);
+    } catch (error) {
+      if (loadId !== profileLoadId) return;
+      currentProfile = { role: "member", display_name: user.user_metadata?.name || null };
+      updateProfile();
+      toast(`Account loaded, but profile setup needs attention: ${error.message}`);
+    }
+  };
+
+  if (supabaseClient) {
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+      void loadAccountProfile(session?.user || null);
+    });
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        toast(`Couldn’t restore your session: ${error.message}`);
+        return;
+      }
+      void loadAccountProfile(data.session?.user || null);
+    });
+  }
 
   authForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!supabaseClient) {
+      authNotice.hidden = false;
+      return;
+    }
     authError.textContent = "";
+    authNotice.hidden = true;
     const submit = $("#auth-submit");
     setBusy(submit, true, authMode === "signup" ? "Creating…" : "Signing in…");
     try {
       const email = authEmail.value.trim().toLowerCase();
-      const passwordHash = await hashPassword(authPassword.value);
-      const accounts = readStore("cyberpal-accounts", []);
-      if (!Array.isArray(accounts)) throw new Error("Saved demo account data could not be read. Clear this site’s local storage and try again.");
       if (authMode === "signup") {
-        if (accounts.some((account) => account.email === email)) throw new Error("An account with this email already exists in this browser. Sign in instead.");
-        const account = { email, name: authName.value.trim(), passwordHash };
-        writeStore("cyberpal-accounts", [...accounts, account]);
-        writeStore("cyberpal-session", { email, name: account.name });
-        toast("Your local demo account is ready.");
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password: authPassword.value,
+          options: {
+            data: { name: authName.value.trim() },
+            emailRedirectTo: window.location.href.split("#")[0],
+          },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          authNotice.hidden = false;
+          authNotice.classList.add("auth-info");
+          authNotice.textContent = `Check ${email} for a confirmation link, then return here to sign in.`;
+          authPassword.value = "";
+          return;
+        }
+        await loadAccountProfile(data.user);
+        closeAuth();
+        toast("Your Cyberpal account is ready.");
       } else {
-        const account = accounts.find((item) => item.email === email && item.passwordHash === passwordHash);
-        if (!account) throw new Error("Email or password doesn’t match a demo account saved in this browser.");
-        writeStore("cyberpal-session", { email, name: account.name });
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: authPassword.value });
+        if (error) throw error;
+        await loadAccountProfile(data.user);
+        closeAuth();
         toast("Welcome back to Cyberpal.");
       }
-      closeAuth();
-      updateProfile();
     } catch (error) {
       authError.textContent = error.message || "Couldn’t complete that action. Please try again.";
     } finally {
-      setBusy(submit, false);
+      submit.disabled = !supabaseConfigured;
+      if (submit.dataset.originalLabel) {
+        submit.innerHTML = submit.dataset.originalLabel;
+        delete submit.dataset.originalLabel;
+      }
     }
   });
   updateProfile();

@@ -47,6 +47,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4.5M12 17h.01"/></svg>
             Phishing scan
           </a>
+          <a class="nav-link" id="admin-nav-link" href="#admin-panel" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0M18 5v6M15 8h6"/></svg>
+            Admin
+          </a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -160,6 +164,24 @@
             </article>
           </section>
 
+          <section class="admin-panel" id="admin-panel" aria-labelledby="admin-title" hidden>
+            <div class="section-heading">
+              <div><div class="eyebrow">CYBERPAL ADMIN</div><h2 id="admin-title">Account overview</h2></div>
+              <span class="tool-count">ADMIN ACCESS</span>
+            </div>
+            <p class="admin-intro">You’re signed in with administrator access. This private view lists Cyberpal accounts.</p>
+            <div class="admin-users-card">
+              <div class="admin-users-heading"><div><strong>Accounts</strong><small>Visible only to verified Cyberpal administrators</small></div><span class="user-count" id="admin-user-count">— users</span></div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+                  <tbody id="admin-users-body"><tr><td colspan="4" class="admin-table-state">Loading accounts…</td></tr></tbody>
+                </table>
+              </div>
+              <p class="admin-error" id="admin-error" role="status"></p>
+            </div>
+          </section>
+
           <section class="bottom-row">
             <div class="assistant-banner">
               <div class="assistant-avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 27 9v7c0 6.3-4.7 10.4-11 12-6.3-1.6-11-5.7-11-12V9l11-5Z"/><path d="m11 16 3.2 3.1L21 12"/></svg><span></span></div>
@@ -193,7 +215,8 @@
         <div class="auth-logo"><span class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 8v7.2c0 6.4-4.5 11.1-11 13.3C9.5 26.3 5 21.6 5 15.2V8l11-4.5Z" stroke="currentColor" stroke-width="2.2"/><path d="m11.8 15.7 2.8 2.8 5.8-6.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">cyber<span>pal</span></span></div>
         <div class="eyebrow" id="auth-eyebrow">YOUR SPACE, YOUR PACE</div>
         <h2 id="auth-title">Welcome to Cyberpal</h2>
-        <p class="auth-description">Create a local demo account to personalize your workspace.</p>
+        <p class="auth-description">Create a secure Cyberpal account or sign in.</p>
+        <p class="auth-setup-notice" id="auth-setup-notice" hidden>Secure sign-in is not connected yet. The site owner needs to finish the Supabase setup before accounts can be created.</p>
         <form id="auth-form">
           <div class="auth-name-field" id="auth-name-field"><label class="field-label" for="auth-name">YOUR NAME</label><input id="auth-name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan" /></div>
           <label class="field-label" for="auth-email">EMAIL ADDRESS</label>
@@ -204,11 +227,17 @@
           <button class="button button-primary auth-submit" id="auth-submit" type="submit">Create account</button>
         </form>
         <p class="auth-switch"><span id="auth-switch-label">Already have an account?</span> <button id="auth-switch-button" type="button">Sign in</button></p>
-        <p class="auth-fineprint">Demo only: credentials are stored in this browser, not sent to a server. Don’t use a password you use elsewhere.</p>
+        <p class="auth-fineprint">Your password is handled by Supabase and is never stored in Cyberpal’s website code.</p>
       </section>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="supabase-config.js"></script>
+    <script>
+      if (window.CYBERPAL_SUPABASE_CONFIG?.url && window.CYBERPAL_SUPABASE_CONFIG?.anonKey) {
+        document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
+      }
+    </script>
     <script src="app.js"></script>
   </body>
 </html>

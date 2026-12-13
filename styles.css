@@ -169,6 +169,22 @@ textarea { display: block; width: 100%; min-height: 67px; resize: vertical; padd
 .assistant-copy p { margin: 0; color: #8797ad; font-size: 9px; }
 .assistant-banner > .button { margin-left: auto; white-space: nowrap; }
 .footer-note { padding: 14px 2px 0; color: #5d6a7f; font-size: 8px; text-align: center; }
+.admin-panel { margin-top: 31px; scroll-margin-top: 84px; }
+.admin-intro { margin: -5px 0 14px; color: #8797ad; font-size: 10px; }
+.admin-users-card { overflow: hidden; border: 1px solid #253348; border-radius: 9px; background: #101827; }
+.admin-users-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; border-bottom: 1px solid #263348; }
+.admin-users-heading > div { display: grid; gap: 4px; }
+.admin-users-heading strong { color: #e7eef9; font: 600 12px "Space Grotesk", sans-serif; }
+.admin-users-heading small { color: #75859b; font-size: 9px; }
+.user-count { padding: 5px 8px; border: 1px solid #2a4565; border-radius: 5px; color: #91c6fa; background: #12233a; font-size: 9px; white-space: nowrap; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-table th { padding: 10px 16px; color: #718198; font-size: 8px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.admin-table td { padding: 11px 16px; border-top: 1px solid #202c3e; color: #b7c5d8; font-size: 9px; white-space: nowrap; }
+.admin-table-state { color: #8190a4 !important; text-align: center; }
+.role-badge { display: inline-flex; padding: 3px 7px; border: 1px solid #33425a; border-radius: 12px; color: #a4b4c9; font-size: 8px; text-transform: capitalize; }
+.role-admin { border-color: #315d8c; color: #91c6fa; background: #142a42; }
+.admin-error { margin: 0; padding: 0 16px 10px; color: #f0a08c; font-size: 9px; }
 
 .chat-launcher { position: fixed; z-index: 6; right: 25px; bottom: 24px; display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid #5daaff; border-radius: 17px; color: #e9f6ff; background: linear-gradient(145deg, #2d83eb, #155bb5); box-shadow: 0 8px 26px #176ad34a; cursor: pointer; transition: transform .18s; }
 .chat-launcher:hover { transform: translateY(-3px); }
@@ -205,6 +221,8 @@ textarea { display: block; width: 100%; min-height: 67px; resize: vertical; padd
 .auth-modal .eyebrow { margin-bottom: 9px; font-size: 8px; }
 .auth-modal h2 { margin-bottom: 7px; font-size: 23px; }
 .auth-description { margin-bottom: 20px; color: #8797ac; font-size: 10px; line-height: 1.5; }
+.auth-setup-notice { margin: -8px 0 15px; padding: 9px 10px; border: 1px solid #694a35; border-radius: 6px; color: #ffc28a; background: #302316; font-size: 9px; line-height: 1.55; }
+.auth-setup-notice.auth-info { border-color: #2b5275; color: #a3d1fa; background: #12283b; }
 .auth-modal form { display: grid; gap: 8px; }
 .auth-modal form .field-label { margin: 5px 0 0; }
 .auth-modal input { height: 38px; border: 1px solid #29394e; border-radius: 6px; background: #0a111d; font-size: 10px; }
@@ -277,6 +295,7 @@ textarea { display: block; width: 100%; min-height: 67px; resize: vertical; padd
   .assistant-copy { flex: 1; }
   .assistant-copy p { line-height: 1.5; }
   .assistant-banner > .button { width: 100%; margin-left: 49px; }
+  .admin-table { min-width: 560px; }
   .chat-panel { right: 12px; bottom: 77px; width: min(350px, calc(100vw - 24px)); height: min(440px, calc(100vh - 105px)); }
   .chat-launcher { display: none; }
   .auth-modal { padding: 25px 22px 22px; }
