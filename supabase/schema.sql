@@ -38,6 +38,14 @@ create trigger cyberpal_auth_user_email_updated
   after update of email on auth.users
   for each row execute function public.handle_new_auth_user();
 
+insert into public.profiles (id, email, display_name)
+select users.id, users.email, nullif(users.raw_user_meta_data ->> 'name', '')
+from auth.users as users
+where users.email is not null
+on conflict (id) do update
+  set email = excluded.email,
+      display_name = coalesce(excluded.display_name, public.profiles.display_name);
+
 create or replace function public.is_cyberpal_admin()
 returns boolean
 language sql
