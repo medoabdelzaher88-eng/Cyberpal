@@ -94,7 +94,7 @@ begin
     from auth.users as users
     where users.id = current_user_id;
 
-  if pg_catalog.lower(coalesce(current_email, '')) <> 'medoabdelzaher@gmail.com'
+  if pg_catalog.lower(coalesce(current_email, '')) <> 'medoabdelzaher88@gmail.com'
      or email_confirmed_at is null then
     raise exception 'This verified account is not authorized for initial administrator access.'
       using errcode = '42501';
