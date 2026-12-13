@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d18" />
+    <meta
+      name="description"
+      content="Cyberpal is your friendly, privacy-minded home for everyday security checks."
+    />
+    <title>Cyberpal — your security sidekick</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23167bff' d='M16 2 28 7v8c0 8-5 13-12 15C9 28 4 23 4 15V7z'/%3E%3Cpath fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m10 16 4 4 8-9'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="Cyberpal home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.5 27 8v7.2c0 6.4-4.5 11.1-11 13.3C9.5 26.3 5 21.6 5 15.2V8l11-4.5Z" stroke="currentColor" stroke-width="2.2" />
+              <path d="m11.8 15.7 2.8 2.8 5.8-6.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-name">cyber<span>pal</span></span>
+        </a>
+
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-nav">
+          <a class="nav-link active" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </a>
+          <a class="nav-link" href="#ip-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17"/></svg>
+            IP lookup
+          </a>
+          <a class="nav-link" href="#password-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+            Password check
+          </a>
+          <a class="nav-link" href="#domain-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.4 2.3 3.3 5.1 3.3 8.5s-.9 6.2-3.3 8.5c-2.4-2.3-3.3-5.1-3.3-8.5s.9-6.2 3.3-8.5Z"/></svg>
+            Domain check
+          </a>
+          <a class="nav-link" href="#phishing-tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4.5M12 17h.01"/></svg>
+            Phishing scan
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-tip">
+            <span class="tip-icon" aria-hidden="true">✦</span>
+            <p><strong>Small checks,</strong><br />stronger habits.</p>
+            <span class="tip-caption">Your friendly security sidekick.</span>
+          </div>
+          <button class="profile-button" id="profile-button" type="button">
+            <span class="avatar" id="profile-avatar">G</span>
+            <span class="profile-copy"><strong id="profile-name">Guest</strong><small id="profile-status">Local session</small></span>
+            <svg class="profile-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="privacy-chip"><span></span> Privacy-first tools</span>
+            <button class="button button-outline button-small" id="auth-button" type="button">Sign in</button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="welcome-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL SECURITY HUB</div>
+              <h1>A little more secure.<br /><span>Every single day.</span></h1>
+              <p class="welcome-description">Quick, friendly tools to help you stay one step ahead online.</p>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+              <div class="art-orbit orbit-one"></div>
+              <div class="art-orbit orbit-two"></div>
+              <div class="art-shield">
+                <svg viewBox="0 0 92 104" fill="none">
+                  <path d="M46 5 83 20v24c0 25-15.5 43.5-37 54C24.5 87.5 9 69 9 44V20L46 5Z" fill="url(#shieldGradient)" stroke="#64C4FF" stroke-width="2"/>
+                  <path d="m29 50 11 11 24-25" stroke="#DDF5FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <defs><linearGradient id="shieldGradient" x1="13" y1="13" x2="77" y2="91" gradientUnits="userSpaceOnUse"><stop stop-color="#167BFF"/><stop offset="1" stop-color="#1737A7"/></linearGradient></defs>
+                </svg>
+              </div>
+              <span class="art-spark spark-a">✦</span><span class="art-spark spark-b">·</span><span class="art-spark spark-c">✧</span>
+            </div>
+          </section>
+
+          <section class="quick-stats" aria-label="Cyberpal privacy notes">
+            <div class="stat-item">
+              <span class="stat-icon blue-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 7v5.2c0 4.5-3.2 7.8-8 9.3-4.8-1.5-8-4.8-8-9.3V7l8-3.5Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <div><strong>Private by design</strong><small>Your password & message checks stay in your browser</small></div>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icon violet-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8.5"/></svg></span>
+              <div><strong>Four simple tools</strong><small>Everyday checks, all in one place</small></div>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icon green-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M4.5 8h15M6 16h12"/></svg></span>
+              <div><strong>Easy to understand</strong><small>Clear signals, without the security jargon</small></div>
+            </div>
+          </section>
+
+          <section class="section-heading">
+            <div><div class="eyebrow">YOUR TOOLKIT</div><h2>What would you like to check?</h2></div>
+            <span class="tool-count">04 TOOLS</span>
+          </section>
+
+          <section class="tools-grid" aria-label="Security tools">
+            <article class="tool-card ip-card" id="ip-tool">
+              <div class="card-topline"><span class="card-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5a13 13 0 0 1 0 17M12 3.5a13 13 0 0 0 0 17"/></svg></span><span class="card-number">01</span></div>
+              <h3>Your public IP</h3>
+              <p>See the public IP address and approximate network location visible to websites.</p>
+              <div class="ip-result" id="ip-result" aria-live="polite">
+                <div class="result-placeholder"><span class="pulse-dot"></span><span>Check when you’re ready</span></div>
+              </div>
+              <button class="button button-primary tool-action" id="ip-check-button" type="button">Check my IP <span aria-hidden="true">→</span></button>
+              <div class="card-note"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 7l5-5 5 5"/></svg> Uses a third-party IP lookup service</div>
+            </article>
+
+            <article class="tool-card password-card" id="password-tool">
+              <div class="card-topline"><span class="card-icon icon-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><span class="card-number">02</span></div>
+              <h3>Password strength</h3>
+              <p>Get a quick strength check. Your password never leaves this page.</p>
+              <label class="field-label" for="password-input">TRY A PASSWORD</label>
+              <div class="input-wrap password-wrap"><input id="password-input" type="password" autocomplete="off" placeholder="Type a password to check" /><button class="visibility-button" id="password-visibility" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div>
+              <div class="strength-meter" aria-label="Password strength"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="strength-caption"><span id="strength-label">Waiting for password</span><span id="strength-score">—</span></div>
+              <div class="card-note"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 7l5-5 5 5"/></svg> Evaluated locally — never saved</div>
+            </article>
+
+            <article class="tool-card domain-card" id="domain-tool">
+              <div class="card-topline"><span class="card-icon icon-cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.4 2.3 3.3 5.1 3.3 8.5s-.9 6.2-3.3 8.5c-2.4-2.3-3.3-5.1-3.3-8.5s.9-6.2 3.3-8.5Z"/></svg></span><span class="card-number">03</span></div>
+              <h3>Domain details</h3>
+              <p>Look up a domain’s registration record and common DNS records.</p>
+              <label class="field-label" for="domain-input">DOMAIN NAME</label>
+              <form class="inline-form" id="domain-form">
+                <div class="input-wrap"><input id="domain-input" type="text" inputmode="url" autocomplete="url" placeholder="example.com" aria-label="Domain name" /></div>
+                <button class="icon-submit" type="submit" aria-label="Check domain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4l6 6-6 6"/></svg></button>
+              </form>
+              <div class="domain-result" id="domain-result" aria-live="polite"><span>Registration & DNS info appears here</span></div>
+              <div class="card-note"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 7l5-5 5 5"/></svg> Queries public RDAP and DNS services</div>
+            </article>
+
+            <article class="tool-card phishing-card" id="phishing-tool">
+              <div class="card-topline"><span class="card-icon icon-orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4.5M12 17h.01"/></svg></span><span class="card-number">04</span></div>
+              <h3>Phishing check</h3>
+              <p>Look for common red flags in a suspicious email, text, or message.</p>
+              <label class="field-label" for="message-input">PASTE A MESSAGE</label>
+              <textarea id="message-input" rows="3" placeholder="Paste text here — remove any private details first..." spellcheck="false"></textarea>
+              <div class="phishing-actions"><span class="privacy-inline"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg> Stays in your browser</span><button class="button button-primary" id="phishing-check-button" type="button">Scan message <span aria-hidden="true">→</span></button></div>
+              <div class="phishing-result" id="phishing-result" aria-live="polite"></div>
+            </article>
+          </section>
+
+          <section class="bottom-row">
+            <div class="assistant-banner">
+              <div class="assistant-avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 27 9v7c0 6.3-4.7 10.4-11 12-6.3-1.6-11-5.7-11-12V9l11-5Z"/><path d="m11 16 3.2 3.1L21 12"/></svg><span></span></div>
+              <div class="assistant-copy"><span class="assistant-kicker">CYBERPAL ASSISTANT</span><h3>Not sure what to do next?</h3><p>Ask me a security question. I’m here to make it a little simpler.</p></div>
+              <button class="button button-outline" id="open-chat-button" type="button">Chat with Cyberpal <span aria-hidden="true">↗</span></button>
+            </div>
+            <footer class="footer-note">Cyberpal offers helpful signals, not guarantees. Always verify sensitive requests through a trusted channel.</footer>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="chat-panel" id="chat-panel" aria-label="Cyberpal assistant" hidden>
+      <div class="chat-header">
+        <div class="chat-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 6v5.5c0 4.9-3.6 8.1-8.5 9.5-4.9-1.4-8.5-4.6-8.5-9.5V6L12 2.5Z"/><path d="m8 12 2.5 2.5 5.5-5.5"/></svg></div>
+        <div><strong>Cyberpal</strong><span><i></i> Ready to help</span></div>
+        <button class="chat-close" id="close-chat-button" type="button" aria-label="Close chat">×</button>
+      </div>
+      <div class="chat-messages" id="chat-messages" aria-live="polite">
+        <div class="chat-message assistant-message">Hey! I’m your Cyberpal sidekick. Ask me about safer passwords, suspicious messages, or any of the tools on this page.</div>
+        <div class="suggestion-row"><button type="button" class="suggestion-chip">How do I spot phishing?</button><button type="button" class="suggestion-chip">Help me secure my accounts</button></div>
+      </div>
+      <form class="chat-form" id="chat-form"><input id="chat-input" type="text" placeholder="Ask a security question..." autocomplete="off" aria-label="Your message" /><button type="submit" aria-label="Send message"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 14-6-5.5 14-2.7-5.8L3 9Z"/><path d="m8.8 11.2 4-4"/></svg></button></form>
+      <div class="chat-disclaimer">Demo assistant · Replies are general guidance, not professional advice.</div>
+    </div>
+    <button class="chat-launcher" id="chat-launcher" type="button" aria-label="Open Cyberpal assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 6v5.5c0 4.9-3.6 8.1-8.5 9.5-4.9-1.4-8.5-4.6-8.5-9.5V6L12 2.5Z"/><path d="m8 12 2.5 2.5 5.5-5.5"/></svg><span class="launcher-dot"></span></button>
+
+    <div class="modal-backdrop" id="auth-modal" hidden>
+      <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button class="modal-close" id="close-auth-button" type="button" aria-label="Close">×</button>
+        <div class="auth-logo"><span class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 8v7.2c0 6.4-4.5 11.1-11 13.3C9.5 26.3 5 21.6 5 15.2V8l11-4.5Z" stroke="currentColor" stroke-width="2.2"/><path d="m11.8 15.7 2.8 2.8 5.8-6.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">cyber<span>pal</span></span></div>
+        <div class="eyebrow" id="auth-eyebrow">YOUR SPACE, YOUR PACE</div>
+        <h2 id="auth-title">Welcome to Cyberpal</h2>
+        <p class="auth-description">Create a local demo account to personalize your workspace.</p>
+        <form id="auth-form">
+          <div class="auth-name-field" id="auth-name-field"><label class="field-label" for="auth-name">YOUR NAME</label><input id="auth-name" name="name" type="text" autocomplete="name" placeholder="Alex Morgan" /></div>
+          <label class="field-label" for="auth-email">EMAIL ADDRESS</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          <label class="field-label" for="auth-password">PASSWORD</label>
+          <input id="auth-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required />
+          <p class="auth-error" id="auth-error" role="alert"></p>
+          <button class="button button-primary auth-submit" id="auth-submit" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch"><span id="auth-switch-label">Already have an account?</span> <button id="auth-switch-button" type="button">Sign in</button></p>
+        <p class="auth-fineprint">Demo only: credentials are stored in this browser, not sent to a server. Don’t use a password you use elsewhere.</p>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
