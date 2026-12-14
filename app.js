@@ -330,6 +330,8 @@
   let currentUser = null;
   let currentProfile = null;
   let profileLoadId = 0;
+  let chatHistory = [];
+  let chatOwnerId = null;
 
   if (!supabaseConfigured) {
     authNotice.hidden = false;
@@ -561,6 +563,8 @@
 
   const loadAccountProfile = async (user) => {
     const loadId = ++profileLoadId;
+    if (user?.id !== chatOwnerId) chatHistory = [];
+    chatOwnerId = user?.id || null;
     currentUser = user;
     currentProfile = null;
     updateProfile();
@@ -678,44 +682,70 @@
   $("#open-chat-button").addEventListener("click", () => setChatOpen(true));
   $("#close-chat-button").addEventListener("click", () => setChatOpen(false));
 
-  const getAssistantReply = (question) => {
-    const text = question.toLowerCase();
-    if (/phish|scam|suspicious|email|text message|link/.test(text)) {
-      return "Pause before acting. Check the sender’s full address, watch for pressure or requests for passwords and codes, and avoid unexpected links. If it claims to be from a company, open its official app or type its known address yourself. The scanner is only a quick heuristic, so verify important requests independently.";
-    }
-    if (/password|passphrase|passkey/.test(text)) {
-      return "Use a long, unique passphrase for each account—around 16 characters or more is a good target. A password manager can create and remember unique passwords. Turn on a passkey or two-step verification where available. Don’t reuse a password just because this local checker calls it strong.";
-    }
-    if (/2fa|two.factor|multi.factor|mfa|authenticator/.test(text)) {
-      return "Two-step verification adds a second check when you sign in. A passkey or security key is a strong option; an authenticator app is another good choice. Save recovery codes somewhere private and never share a one-time sign-in code with someone who contacts you.";
-    }
-    if (/ip address|public ip|ip lookup/.test(text)) {
-      return "Your public IP is the address websites and online services can see for your connection. The lookup shares your IP with the third-party service named in the tool. Its location estimate is approximate, and it may show your internet provider or VPN.";
-    }
-    if (/domain|dns|registr/.test(text)) {
-      return "The domain checker asks public RDAP and DNS services for registration and A/MX records. DNS records can change and a missing record isn’t always a sign of trouble. Check domains carefully before entering passwords or payment details.";
-    }
-    if (/account|secure|protect|start|begin/.test(text)) {
-      return "A good first pass: use unique passwords with a password manager, enable two-step verification, install updates, and be cautious with unexpected links or payment requests. Start with one account you care about most and secure its recovery email too.";
-    }
-    return "I’m a local demo assistant, so I can share general security tips but I’m not connected to a live AI service. Try asking about phishing, passwords, two-step verification, public IPs, or domain checks. Never share passwords, verification codes, or private account details in chat.";
-  };
-
   const addChatMessage = (message, kind) => {
     const bubble = document.createElement("div");
     bubble.className = `chat-message ${kind === "user" ? "user-message" : "assistant-message"}`;
     bubble.textContent = message;
     chatMessages.append(bubble);
     chatMessages.scrollTop = chatMessages.scrollHeight;
+    return bubble;
   };
 
-  $("#chat-form").addEventListener("submit", (event) => {
+  const chatForm = $("#chat-form");
+  const chatSendButton = chatForm.querySelector('button[type="submit"]');
+  let chatBusy = false;
+
+  chatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (chatBusy) return;
     const question = chatInput.value.trim();
     if (!question) return;
+    if (!currentUser) {
+      addChatMessage("Please sign in to use the AI assistant.", "assistant");
+      openAuth("signin");
+      return;
+    }
+    if (!currentUser.email_confirmed_at) {
+      addChatMessage("Please confirm your Cyberpal email before chatting.", "assistant");
+      return;
+    }
+
     addChatMessage(question, "user");
     chatInput.value = "";
-    window.setTimeout(() => addChatMessage(getAssistantReply(question), "assistant"), 250);
+    const pendingBubble = addChatMessage("Thinking…", "assistant");
+    const messages = [...chatHistory, { role: "user", text: question }].slice(-12);
+    chatBusy = true;
+    chatInput.disabled = true;
+    setBusy(chatSendButton, true, "…");
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke("cyberpal-ai-chat", {
+        body: { messages },
+      });
+      if (error) {
+        const detail = typeof error.context?.json === "function"
+          ? await error.context.json().catch(() => null)
+          : null;
+        throw new Error(detail?.error || error.message || "The AI assistant is unavailable.");
+      }
+      if (typeof data?.reply !== "string" || !data.reply.trim()) {
+        throw new Error("The AI assistant returned an empty reply. Please try again.");
+      }
+
+      pendingBubble.textContent = data.reply;
+      chatHistory = [...messages, { role: "model", text: data.reply }].slice(-12);
+    } catch (error) {
+      pendingBubble.textContent = error.message || "Couldn’t reach the AI assistant. Please try again.";
+    } finally {
+      chatBusy = false;
+      chatInput.disabled = false;
+      chatSendButton.disabled = false;
+      if (chatSendButton.dataset.originalLabel) {
+        chatSendButton.innerHTML = chatSendButton.dataset.originalLabel;
+        delete chatSendButton.dataset.originalLabel;
+      }
+      chatInput.focus();
+    }
   });
   chatMessages.addEventListener("click", (event) => {
     const chip = event.target.closest(".suggestion-chip");

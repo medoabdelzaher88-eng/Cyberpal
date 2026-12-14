@@ -19,7 +19,7 @@ Then open `http://localhost:4173`.
 - **Domain details:** queries public RDAP and Cloudflare DNS-over-HTTPS endpoints.
 - **Phishing scan:** checks message text locally for common warning signs, including several common brand lookalike domains. It is a heuristic, not a guarantee.
 - **VirusTotal URL check:** submits a URL only after explicit consent, through an authenticated Supabase Edge Function. VirusTotal may share submitted URLs with its security partners.
-- **Cyberpal assistant:** a local demo assistant with general, rule-based guidance. It is not connected to a live AI model.
+- **Cyberpal AI assistant:** sends chat messages to Gemini through an authenticated Supabase Edge Function. Chat messages are not saved by Cyberpal, but are sent to Google Gemini for a response. Avoid sharing sensitive information.
 - **Accounts and admin:** Supabase Auth handles passwords; account profiles use row-level security. The first admin is restricted to the verified email in `supabase-config.js` and `supabase/schema.sql`.
 
 ## Connect secure accounts
@@ -33,6 +33,16 @@ The public GitHub Pages site does not include backend credentials. Sign-up remai
 5. Commit and push the config change. The Pages workflow will redeploy the site.
 6. Create an account with the admin email and confirm the email address. On the first confirmed sign-in, Cyberpal assigns admin access if no administrator exists.
 
+## Enable the Gemini AI assistant
+
+The Gemini API key must be stored as a Supabase Edge Function secret and never added to the website or this repository. Gemini usage may be subject to provider quotas or charges.
+
+1. Create a Gemini API key in Google AI Studio.
+2. Deploy `supabase/functions/cyberpal-ai-chat/index.ts` as a Supabase Edge Function named `cyberpal-ai-chat`.
+3. In Supabase Edge Function secrets, add `GEMINI_API_KEY` with your Gemini API key.
+4. In the function settings, turn off **Verify JWT with legacy secret**. The function verifies the user's Supabase access token itself and requires a confirmed account.
+5. Sign in to Cyberpal and ask the assistant a question.
+
 ## Enable VirusTotal URL checks
 
 The VirusTotal key is used only by the Edge Function and must never be added to the website config or GitHub.
@@ -40,7 +50,7 @@ The VirusTotal key is used only by the Edge Function and must never be added to 
 1. Get your API key from your VirusTotal account’s API key page.
 2. In the Supabase dashboard, deploy the function source at `supabase/functions/virustotal-url-check/index.ts` as a function named `virustotal-url-check`.
 3. In the Supabase dashboard’s Edge Function secrets, add `VIRUSTOTAL_API_KEY` with your VirusTotal key. Supabase provides `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the function.
-4. Ensure the function requires an authenticated JWT (the default), then sign in to Cyberpal and check a URL. Consent is required each time a URL is submitted.
+4. In the function settings, turn off **Verify JWT with legacy secret**. The function verifies the user's Supabase access token itself and requires a confirmed account. Consent is required each time a URL is submitted.
 
 VirusTotal’s public API has rate limits. Checks require a confirmed Cyberpal account. New URL submissions are sent to VirusTotal and may be shared with security partners; don’t submit private links, password-reset links, or URLs containing personal tokens.
 

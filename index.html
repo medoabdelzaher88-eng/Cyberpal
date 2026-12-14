@@ -196,7 +196,7 @@
           <section class="bottom-row">
             <div class="assistant-banner">
               <div class="assistant-avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 27 9v7c0 6.3-4.7 10.4-11 12-6.3-1.6-11-5.7-11-12V9l11-5Z"/><path d="m11 16 3.2 3.1L21 12"/></svg><span></span></div>
-              <div class="assistant-copy"><span class="assistant-kicker">CYBERPAL ASSISTANT</span><h3>Not sure what to do next?</h3><p>Ask me a security question. I’m here to make it a little simpler.</p></div>
+              <div class="assistant-copy"><span class="assistant-kicker">GEMINI AI SECURITY ASSISTANT</span><h3>Not sure what to do next?</h3><p>Ask Cyberpal for practical security guidance and help using the tools.</p></div>
               <button class="button button-outline" id="open-chat-button" type="button">Chat with Cyberpal <span aria-hidden="true">↗</span></button>
             </div>
             <footer class="footer-note">Cyberpal offers helpful signals, not guarantees. Always verify sensitive requests through a trusted channel.</footer>
@@ -208,15 +208,15 @@
     <div class="chat-panel" id="chat-panel" aria-label="Cyberpal assistant" hidden>
       <div class="chat-header">
         <div class="chat-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 6v5.5c0 4.9-3.6 8.1-8.5 9.5-4.9-1.4-8.5-4.6-8.5-9.5V6L12 2.5Z"/><path d="m8 12 2.5 2.5 5.5-5.5"/></svg></div>
-        <div><strong>Cyberpal</strong><span><i></i> Ready to help</span></div>
+        <div><strong>Cyberpal AI</strong><span><i></i> Gemini assistant</span></div>
         <button class="chat-close" id="close-chat-button" type="button" aria-label="Close chat">×</button>
       </div>
       <div class="chat-messages" id="chat-messages" aria-live="polite">
-        <div class="chat-message assistant-message">Hey! I’m your Cyberpal sidekick. Ask me about safer passwords, suspicious messages, or any of the tools on this page.</div>
+        <div class="chat-message assistant-message">Hi! I’m Cyberpal’s AI security assistant. Ask about phishing, account safety, or how to use the tools. Please don’t share passwords, verification codes, or private information.</div>
         <div class="suggestion-row"><button type="button" class="suggestion-chip">How do I spot phishing?</button><button type="button" class="suggestion-chip">Help me secure my accounts</button></div>
       </div>
-      <form class="chat-form" id="chat-form"><input id="chat-input" type="text" placeholder="Ask a security question..." autocomplete="off" aria-label="Your message" /><button type="submit" aria-label="Send message"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 14-6-5.5 14-2.7-5.8L3 9Z"/><path d="m8.8 11.2 4-4"/></svg></button></form>
-      <div class="chat-disclaimer">Demo assistant · Replies are general guidance, not professional advice.</div>
+      <form class="chat-form" id="chat-form"><input id="chat-input" type="text" maxlength="2000" placeholder="Ask a security question..." autocomplete="off" aria-label="Your message" /><button type="submit" aria-label="Send message"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 9 14-6-5.5 14-2.7-5.8L3 9Z"/><path d="m8.8 11.2 4-4"/></svg></button></form>
+      <div class="chat-disclaimer">AI can make mistakes. Don’t share sensitive information. Messages are sent to Gemini.</div>
     </div>
     <button class="chat-launcher" id="chat-launcher" type="button" aria-label="Open Cyberpal assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 6v5.5c0 4.9-3.6 8.1-8.5 9.5-4.9-1.4-8.5-4.6-8.5-9.5V6L12 2.5Z"/><path d="m8 12 2.5 2.5 5.5-5.5"/></svg><span class="launcher-dot"></span></button>
 
