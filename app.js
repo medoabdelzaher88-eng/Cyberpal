@@ -719,7 +719,7 @@
     setBusy(chatSendButton, true, "…");
 
     try {
-      const { data, error } = await supabaseClient.functions.invoke("cyberpal-ai-chat", {
+      const { data, error } = await supabaseClient.functions.invoke("cyberpal_ai_chat", {
         body: { messages },
       });
       if (error) {
