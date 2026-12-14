@@ -17,7 +17,7 @@ Then open `http://localhost:4173`.
 - **Public IP:** uses the ipwho.is public lookup API. Your public IP is sent to that provider only when you choose to run the check.
 - **Password strength:** evaluated in the browser; the password is not sent or saved.
 - **Domain details:** queries public RDAP and Cloudflare DNS-over-HTTPS endpoints.
-- **Phishing scan:** checks message text locally for common warning signs. It is a heuristic, not a guarantee.
+- **Phishing scan:** checks message text locally for common warning signs, including several common brand lookalike domains. It is a heuristic, not a guarantee.
 - **Cyberpal assistant:** a local demo assistant with general, rule-based guidance. It is not connected to a live AI model.
 - **Accounts and admin:** Supabase Auth handles passwords; account profiles use row-level security. The first admin is restricted to the verified email in `supabase-config.js` and `supabase/schema.sql`.
 

@@ -201,6 +201,28 @@
     const indicators = [];
     const text = message.toLowerCase();
     const links = message.match(/(?:https?:\/\/|www\.)[^\s<>"']+/gi) || [];
+    const knownBrands = [
+      { name: "Google", domain: "google.com", label: "google" },
+      { name: "Microsoft", domain: "microsoft.com", label: "microsoft" },
+      { name: "Apple", domain: "apple.com", label: "apple" },
+      { name: "PayPal", domain: "paypal.com", label: "paypal" },
+      { name: "Amazon", domain: "amazon.com", label: "amazon" },
+      { name: "Facebook", domain: "facebook.com", label: "facebook" },
+      { name: "Instagram", domain: "instagram.com", label: "instagram" },
+      { name: "Netflix", domain: "netflix.com", label: "netflix" },
+      { name: "LinkedIn", domain: "linkedin.com", label: "linkedin" },
+      { name: "Yahoo", domain: "yahoo.com", label: "yahoo" },
+      { name: "Dropbox", domain: "dropbox.com", label: "dropbox" },
+    ];
+    const normalizeLookalike = (host) => host
+      .toLowerCase()
+      .replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0))
+      .replace(/0/g, "o")
+      .replace(/1/g, "i")
+      .replace(/3/g, "e")
+      .replace(/4/g, "a")
+      .replace(/5/g, "s")
+      .replace(/7/g, "t");
     const urgentPatterns = [
       /\b(act now|immediately|urgent|final notice|within 24 hours|account.{0,20}(?:suspend|locked|terminat)|verify.{0,20}(?:now|immediately))\b/i,
       /\b(password|login|sign in|social security|bank details|credit card|one.time code|verification code)\b.{0,40}\b(confirm|verify|send|provide|update|enter|reply)\b/i,
@@ -226,10 +248,27 @@
         continue;
       }
       const host = parsed.hostname.toLowerCase();
+      const bareHost = host.replace(/^www\./, "");
+      const normalizedHost = normalizeLookalike(bareHost);
+      if (parsed.protocol === "http:") {
+        indicators.push("This link uses unencrypted HTTP. The connection is not protected in transit.");
+      }
       if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)) indicators.push("A link points directly to a numeric IP address.");
       if (/(bit\.ly|tinyurl\.com|t\.co|rb\.gy|is\.gd|cutt\.ly)$/i.test(host)) indicators.push("A shortened link hides its final destination.");
       if (host.split(".").some((part) => part.length > 28)) indicators.push("A link has an unusually long hostname.");
       if (/^(?:xn--|secure-|account-|login-)/i.test(host)) indicators.push("A link uses a hostname pattern sometimes used to imitate trusted sites.");
+      const impersonatedBrand = knownBrands.find(({ domain, label }) => {
+        const isOfficialDomain = bareHost === domain || bareHost.endsWith(`.${domain}`);
+        const isNormalizedImpersonation = normalizedHost === domain && bareHost !== domain;
+        const containsBrandBeforeForeignDomain = bareHost.includes(`${domain}.`);
+        const rootLabel = bareHost.split(".").slice(-2, -1)[0] || "";
+        const hasBrandInRootLabel = rootLabel !== label
+          && (rootLabel.startsWith(`${label}-`) || rootLabel.startsWith(`${label}0`) || rootLabel.startsWith(`${label}1`));
+        return !isOfficialDomain && (isNormalizedImpersonation || containsBrandBeforeForeignDomain || hasBrandInRootLabel);
+      });
+      if (impersonatedBrand) {
+        indicators.push(`This domain resembles ${impersonatedBrand.name} but is not its official domain. Don’t sign in or share information through it.`);
+      }
     }
     const senderDomain = message.match(/\b[\w.+-]+@([\w.-]+\.[a-z]{2,})\b/i)?.[1]?.toLowerCase();
     if (senderDomain && links.length) {
