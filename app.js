@@ -398,6 +398,138 @@
   authModal.addEventListener("click", (event) => { if (event.target === authModal) closeAuth(); });
   $("#auth-switch-button").addEventListener("click", () => openAuth(authMode === "signup" ? "signin" : "signup"));
 
+  let pendingVirusTotal = null;
+  const virusTotalForm = $("#virustotal-form");
+  const virusTotalSubmit = $("#virustotal-submit");
+  const virusTotalResult = $("#virustotal-result");
+
+  const normalizeCheckUrl = (value) => {
+    const candidate = value.trim();
+    const normalized = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(candidate) ? candidate : `https://${candidate}`);
+    if (!["http:", "https:"].includes(normalized.protocol)) {
+      throw new Error("Enter a web address starting with http:// or https://.");
+    }
+    if (!normalized.hostname || normalized.username || normalized.password) {
+      throw new Error("Enter a valid public web address without a username or password.");
+    }
+    if (normalized.hostname === "localhost" || normalized.hostname.endsWith(".local")) {
+      throw new Error("Local network addresses can’t be checked with VirusTotal.");
+    }
+    return normalized.href;
+  };
+
+  const showVirusTotalMessage = (message, kind = "info") => {
+    virusTotalResult.replaceChildren();
+    virusTotalResult.className = `virustotal-result vt-${kind}`;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+    virusTotalResult.append(paragraph);
+  };
+
+  const showVirusTotalReport = (report) => {
+    virusTotalResult.replaceChildren();
+    virusTotalResult.className = `virustotal-result ${report.malicious > 0 ? "vt-danger" : report.suspicious > 0 ? "vt-caution" : "vt-safe"}`;
+    const title = document.createElement("strong");
+    title.textContent = report.malicious > 0
+      ? "VirusTotal detected malicious activity"
+      : report.suspicious > 0
+        ? "VirusTotal found suspicious signals"
+        : "VirusTotal reported no detections";
+    const counts = document.createElement("p");
+    counts.textContent = `${report.malicious} malicious · ${report.suspicious} suspicious · ${report.harmless} harmless · ${report.undetected} undetected`;
+    const note = document.createElement("p");
+    note.textContent = "This is a vendor-reputation result, not a guarantee. A clean result does not prove a URL is safe.";
+    virusTotalResult.append(title, counts, note);
+    if (report.reportUrl) {
+      const link = document.createElement("a");
+      link.href = report.reportUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View VirusTotal report";
+      virusTotalResult.append(link);
+    }
+  };
+
+  const invokeVirusTotal = async (body) => {
+    const { data, error } = await supabaseClient.functions.invoke("virustotal-url-check", { body });
+    if (error) {
+      if (error.context?.json) {
+        const detail = await error.context.json().catch(() => null);
+        if (detail?.error) throw new Error(detail.error);
+      }
+      throw new Error(error.message || "VirusTotal is temporarily unavailable.");
+    }
+    return data;
+  };
+
+  const getVirusTotalStatus = async (analysisId) => invokeVirusTotal({ action: "poll", analysisId });
+
+  virusTotalForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!supabaseClient) {
+      showVirusTotalMessage("Secure sign-in isn’t configured yet, so VirusTotal checks are unavailable.", "error");
+      return;
+    }
+    if (!currentUser) {
+      showVirusTotalMessage("Sign in to Cyberpal before checking a URL with VirusTotal.", "info");
+      openAuth("signin");
+      return;
+    }
+    if (!$("#virustotal-consent").checked) {
+      showVirusTotalMessage("Please confirm that you understand the URL will be shared with VirusTotal.", "error");
+      return;
+    }
+
+    let url;
+    try {
+      url = normalizeCheckUrl($("#virustotal-url").value);
+    } catch (error) {
+      showVirusTotalMessage(error.message, "error");
+      $("#virustotal-url").focus();
+      return;
+    }
+
+    setBusy(virusTotalSubmit, true, pendingVirusTotal?.url === url ? "Checking report…" : "Submitting…");
+    showVirusTotalMessage("Sending the URL to VirusTotal for a reputation check…");
+    try {
+      if (!pendingVirusTotal || pendingVirusTotal.url !== url) {
+        const submitted = await invokeVirusTotal({ action: "submit", url });
+        if (!submitted?.analysisId) throw new Error("VirusTotal did not return an analysis ID.");
+        pendingVirusTotal = { url, analysisId: submitted.analysisId };
+      }
+
+      let report = null;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 5000));
+        report = await getVirusTotalStatus(pendingVirusTotal.analysisId);
+        if (report.status === "completed") break;
+      }
+
+      if (report?.status === "completed") {
+        pendingVirusTotal = null;
+        virusTotalSubmit.innerHTML = 'Check URL <span aria-hidden="true">→</span>';
+        showVirusTotalReport(report);
+      } else {
+        virusTotalSubmit.textContent = "Check report status";
+        showVirusTotalMessage("VirusTotal is still analyzing this URL. Tap “Check report status” in a few seconds to refresh.", "info");
+      }
+    } catch (error) {
+      showVirusTotalMessage(error.message || "Couldn’t check this URL. Please try again later.", "error");
+    } finally {
+      virusTotalSubmit.disabled = false;
+      let samePendingUrl = false;
+      try {
+        samePendingUrl = pendingVirusTotal?.url === normalizeCheckUrl($("#virustotal-url").value);
+      } catch {
+        samePendingUrl = false;
+      }
+      virusTotalSubmit.innerHTML = samePendingUrl
+        ? "Check report status"
+        : 'Check URL <span aria-hidden="true">→</span>';
+      delete virusTotalSubmit.dataset.originalLabel;
+    }
+  });
+
   const setAdminUsers = (users) => {
     $("#admin-user-count").textContent = `${users.length} user${users.length === 1 ? "" : "s"}`;
     $("#admin-users-body").innerHTML = users.length

@@ -161,6 +161,17 @@
               <textarea id="message-input" rows="3" placeholder="Paste text here — remove any private details first..." spellcheck="false"></textarea>
               <div class="phishing-actions"><span class="privacy-inline"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg> Stays in your browser</span><button class="button button-primary" id="phishing-check-button" type="button">Scan message <span aria-hidden="true">→</span></button></div>
               <div class="phishing-result" id="phishing-result" aria-live="polite"></div>
+              <div class="vt-checker">
+                <div class="vt-checker-heading"><strong>VirusTotal link check</strong><span>URL reputation</span></div>
+                <p>Check a URL against VirusTotal’s security vendors and reputation sources.</p>
+                <form id="virustotal-form">
+                  <label class="field-label" for="virustotal-url">URL TO CHECK</label>
+                  <div class="vt-input-row"><div class="input-wrap"><input id="virustotal-url" type="text" inputmode="url" autocomplete="url" placeholder="https://example.com" aria-label="URL to check" /></div><button class="button button-primary" id="virustotal-submit" type="submit">Check URL <span aria-hidden="true">→</span></button></div>
+                  <label class="vt-consent" for="virustotal-consent"><input id="virustotal-consent" type="checkbox" required /><span>I understand this URL will be sent to VirusTotal and may be shared with its security partners. I won’t submit private links, password-reset links, or URLs containing personal tokens.</span></label>
+                </form>
+                <div class="virustotal-result" id="virustotal-result" aria-live="polite"></div>
+                <div class="vt-disclaimer">VirusTotal results are signals, not a guarantee. New URLs may be actively scanned by VirusTotal.</div>
+              </div>
             </article>
           </section>
 
