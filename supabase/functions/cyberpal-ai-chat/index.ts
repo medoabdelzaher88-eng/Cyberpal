@@ -110,10 +110,51 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "The latest chat message must be from you." }, 400, origin);
   }
 
+  let selectedModel = "";
+  try {
+    const modelResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
+      {
+        headers: { "x-goog-api-key": geminiApiKey },
+        signal: AbortSignal.timeout(15000),
+      },
+    );
+    if (modelResponse.ok) {
+      const modelList = await modelResponse.json();
+      const available = Array.isArray(modelList?.models) ? modelList.models : [];
+      const generateModels = available
+        .filter((model: { name?: string; supportedGenerationMethods?: string[] }) =>
+          typeof model.name === "string"
+          && Array.isArray(model.supportedGenerationMethods)
+          && model.supportedGenerationMethods.includes("generateContent")
+        )
+        .map((model: { name: string }) => model.name);
+
+      const preferences = [
+        "models/gemini-3.5-flash-lite",
+        "models/gemini-2.5-flash-lite",
+        "models/gemini-2.5-flash",
+        "models/gemini-2.0-flash-lite",
+        "models/gemini-2.0-flash",
+      ];
+      selectedModel = preferences.find((name) => generateModels.includes(name))
+        || generateModels.find((name: string) => /^models\/gemini-.+-flash/.test(name))
+        || "";
+    }
+  } catch {
+    selectedModel = "";
+  }
+
+  if (!selectedModel) {
+    return jsonResponse({
+      error: "No Gemini model that supports text chat is available to this API key. Check Google AI Studio and API access.",
+    }, 502, origin);
+  }
+
   let response: Response;
   try {
     response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      `https://generativelanguage.googleapis.com/v1beta/${selectedModel}:generateContent`,
       {
         method: "POST",
         headers: {
