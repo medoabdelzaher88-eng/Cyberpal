@@ -223,8 +223,8 @@ textarea { display: block; width: 100%; min-height: 67px; resize: vertical; padd
 .chat-close, .modal-close { display: grid; width: 27px; height: 27px; margin-left: auto; place-items: center; border: 0; border-radius: 6px; color: #8292a8; background: transparent; font-size: 21px; line-height: 1; cursor: pointer; }
 .chat-close:hover, .modal-close:hover { color: white; background: #202d40; }
 .chat-messages { display: flex; flex: 1; flex-direction: column; gap: 11px; overflow-y: auto; padding: 15px 12px; }
-.chat-message { max-width: 88%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 9px; color: #111827; background: #f1f5f9; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
-.user-message { align-self: flex-end; border-color: #93c5fd; color: #111827; background: #dbeafe; }
+.chat-message { max-width: 88%; padding: 12px; border: 1px solid #28364a; border-radius: 9px; color: #bdc9d9; background: #142033; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.user-message { align-self: flex-end; border-color: #2867a7; color: #e5f2ff; background: #173252; }
 .suggestion-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .suggestion-chip { padding: 8px 10px; border: 1px solid #2b4a6b; border-radius: 20px; color: #8fc9fa; background: #11253a; font-size: 12px; cursor: pointer; }
 .suggestion-chip:hover { background: #193451; }
