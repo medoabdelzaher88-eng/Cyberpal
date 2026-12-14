@@ -133,13 +133,40 @@ Deno.serve(async (request: Request) => {
   }
 
   if (!response.ok) {
+    let providerMessage = "";
+    let providerStatus = "";
+    try {
+      const providerError = await response.json();
+      providerMessage = typeof providerError?.error?.message === "string"
+        ? providerError.error.message
+        : "";
+      providerStatus = typeof providerError?.error?.status === "string"
+        ? providerError.error.status
+        : "";
+    } catch {
+      providerMessage = "";
+    }
+
+    const safeMessage = providerMessage
+      .replaceAll(geminiApiKey, "[redacted]")
+      .replace(/\s+/g, " ")
+      .slice(0, 240);
+    console.error("Gemini request failed", {
+      httpStatus: response.status,
+      providerStatus,
+      message: safeMessage,
+    });
+
     if (response.status === 429) {
       return jsonResponse({ error: "The AI assistant is busy. Please wait a moment and try again." }, 429, origin);
     }
     if (response.status === 401 || response.status === 403) {
-      return jsonResponse({ error: "The Gemini API key is invalid or does not have permission." }, 502, origin);
+      return jsonResponse({ error: "Gemini rejected the API key or it lacks permission. Check the GEMINI_API_KEY secret." }, 502, origin);
     }
-    return jsonResponse({ error: "Gemini could not complete the reply. Please try again later." }, 502, origin);
+    const detail = safeMessage
+      ? `Gemini request failed (HTTP ${response.status}${providerStatus ? `, ${providerStatus}` : ""}): ${safeMessage}`
+      : `Gemini request failed with HTTP ${response.status}. Check the function logs for details.`;
+    return jsonResponse({ error: detail }, 502, origin);
   }
 
   let result: {
