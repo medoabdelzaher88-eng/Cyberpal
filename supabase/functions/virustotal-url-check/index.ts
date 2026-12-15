@@ -49,6 +49,9 @@ const virusTotalError = async (response: Response) => {
   if (response.status === 401 || response.status === 403) {
     return { status: 502, message: "The VirusTotal API key is invalid or does not have permission for this check." };
   }
+  if (response.status === 400 || response.status === 404 || response.status === 422) {
+    return { status: 400, message: "VirusTotal could not analyze this address. Enter a valid public web URL." };
+  }
   return { status: 502, message: "VirusTotal could not complete the request. Please try again later." };
 };
 
@@ -110,6 +113,8 @@ Deno.serve(async (request: Request) => {
     }
 
     const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    const ipv4 = /^(\d{1,3}\.){3}\d{1,3}$/.test(hostname);
+    const ipv6 = hostname.includes(":");
     const isLocalHost = hostname === "localhost"
       || hostname.endsWith(".localhost")
       || hostname.endsWith(".local")
@@ -121,6 +126,7 @@ Deno.serve(async (request: Request) => {
       || url.username
       || url.password
       || isLocalHost
+      || (!ipv4 && !ipv6 && !hostname.includes("."))
       || isPrivateIpv4(hostname)
     ) {
       return jsonResponse({ error: "Only public HTTP or HTTPS URLs can be checked." }, 400, origin);

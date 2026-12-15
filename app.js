@@ -414,8 +414,13 @@
     if (!normalized.hostname || normalized.username || normalized.password) {
       throw new Error("Enter a valid public web address without a username or password.");
     }
-    if (normalized.hostname === "localhost" || normalized.hostname.endsWith(".local")) {
+    const hostname = normalized.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    const ipv4 = /^(\d{1,3}\.){3}\d{1,3}$/.test(hostname);
+    if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local")) {
       throw new Error("Local network addresses can’t be checked with VirusTotal.");
+    }
+    if (!ipv4 && !hostname.includes(".") && !hostname.includes(":")) {
+      throw new Error("Enter a complete public web address, such as example.com.");
     }
     return normalized.href;
   };
