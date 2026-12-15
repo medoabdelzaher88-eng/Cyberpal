@@ -150,9 +150,13 @@ textarea { display: block; width: 100%; min-height: 67px; resize: vertical; padd
 .phishing-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .privacy-inline { display: flex; align-items: center; gap: 5px; color: #71839a; font-size: 8px; }
 .privacy-inline svg { width: 13px; height: 13px; fill: none; stroke: #6d9c8b; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.phishing-consent { display: flex; align-items: flex-start; gap: 7px; margin-top: 8px; color: #8797ab; font-size: 8px; line-height: 1.5; cursor: pointer; }
+.phishing-consent input { width: 13px; height: 13px; flex: 0 0 auto; margin: 1px 0 0; accent-color: #3a8ee7; }
 .phishing-result { margin-top: 0; color: #9eacc0; font-size: 9px; line-height: 1.55; }
 .phishing-result:not(:empty) { margin-top: 12px; padding: 10px; border: 1px solid #27374c; border-radius: 6px; background: #0d1624; }
 .phishing-result .scan-heading { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 10px; font-weight: 600; }
+.phishing-result .phishing-notice { margin-top: 7px; color: #a4b2c4; }
+.phishing-result .phishing-ai-analysis { white-space: pre-wrap; overflow-wrap: anywhere; }
 .scan-dot { width: 7px; height: 7px; border-radius: 50%; background: #f6ba62; }
 .scan-safe .scan-dot { background: #57d69d; }.scan-danger .scan-dot { background: #ff817d; }
 .phishing-result ul { margin: 5px 0 0; padding-left: 16px; color: #a6b3c5; }

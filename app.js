@@ -289,15 +289,7 @@
     return { indicators: uniqueIndicators, level, links: links.length };
   };
 
-  $("#phishing-check-button").addEventListener("click", () => {
-    const message = $("#message-input").value.trim();
-    const result = $("#phishing-result");
-    if (!message) {
-      result.innerHTML = '<div class="tool-error">Paste a message first. Remove personal information before scanning.</div>';
-      $("#message-input").focus();
-      return;
-    }
-    const scan = scanMessage(message);
+  const renderLocalMessageScan = (result, scan) => {
     const title = scan.level === "danger" ? "Several warning signs found" : scan.level === "caution" ? "A few things to double-check" : "No common warning signs found";
     const summary = scan.level === "safe"
       ? "This quick local scan didn’t spot common red flags. That doesn’t prove the message is safe."
@@ -305,7 +297,84 @@
     const signals = scan.indicators.length
       ? `<ul>${scan.indicators.map((indicator) => `<li>${escapeHTML(indicator)}</li>`).join("")}</ul>`
       : "<div>No obvious urgency, sensitive-information request, or suspicious link pattern detected.</div>";
-    result.innerHTML = `<div class="scan-heading scan-${scan.level}"><span class="scan-dot"></span>${title}</div><div>${summary}</div>${signals}<div style="margin-top:7px;color:#718198;font-size:8px">Heuristic only · ${scan.links} link${scan.links === 1 ? "" : "s"} checked · message analyzed on this device</div>`;
+    result.innerHTML = `<div class="scan-heading scan-${scan.level}"><span class="scan-dot"></span>${title}</div><div>${summary}</div>${signals}<div style="margin-top:7px;color:#718198;font-size:8px">Local heuristic · ${scan.links} link${scan.links === 1 ? "" : "s"} checked · not a guarantee</div>`;
+  };
+
+  const addPhishingNotice = (result, message, kind = "info") => {
+    const notice = document.createElement("div");
+    notice.className = kind === "error" ? "tool-error" : "phishing-notice";
+    notice.textContent = message;
+    result.append(notice);
+  };
+
+  $("#phishing-check-button").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const message = $("#message-input").value.trim();
+    const result = $("#phishing-result");
+    if (!message) {
+      result.innerHTML = '<div class="tool-error">Paste a message first. Remove personal information before scanning.</div>';
+      $("#message-input").focus();
+      return;
+    }
+    if (message.length > 4000) {
+      result.innerHTML = '<div class="tool-error">Messages must be 4,000 characters or fewer.</div>';
+      return;
+    }
+
+    const scan = scanMessage(message);
+    renderLocalMessageScan(result, scan);
+
+    if (!$("#phishing-gemini-consent").checked) {
+      addPhishingNotice(result, "The message hasn’t been sent. Check the consent box above and scan again to request Gemini’s analysis.");
+      return;
+    }
+    if (!supabaseClient) {
+      addPhishingNotice(result, "Gemini analysis isn’t configured. The local scan above is still available.", "error");
+      return;
+    }
+    if (!currentUser) {
+      addPhishingNotice(result, "Sign in to get Gemini’s analysis. The message has not been sent.", "error");
+      openAuth("signin");
+      return;
+    }
+    if (!currentUser.email_confirmed_at) {
+      addPhishingNotice(result, "Confirm your Cyberpal email before requesting Gemini analysis. The message has not been sent.", "error");
+      return;
+    }
+
+    setBusy(button, true, "Asking Gemini…");
+    const pending = document.createElement("div");
+    pending.className = "phishing-notice";
+    pending.textContent = "Sending your message to Gemini for analysis…";
+    result.append(pending);
+    try {
+      const { data, error } = await supabaseClient.functions.invoke("cyberpal_ai_chat", {
+        body: { mode: "phishing", message },
+      });
+      if (error) {
+        const detail = typeof error.context?.json === "function"
+          ? await error.context.json().catch(() => null)
+          : null;
+        throw new Error(detail?.error || error.message || "Gemini analysis is unavailable.");
+      }
+      if (typeof data?.reply !== "string" || !data.reply.trim()) {
+        throw new Error("Gemini returned an empty analysis. Please try again.");
+      }
+
+      pending.remove();
+      const heading = document.createElement("div");
+      heading.className = "scan-heading scan-caution";
+      heading.textContent = "Gemini’s assessment · not a guarantee";
+      const analysis = document.createElement("div");
+      analysis.className = "phishing-ai-analysis";
+      analysis.textContent = data.reply.trim();
+      result.append(heading, analysis);
+    } catch (error) {
+      pending.remove();
+      addPhishingNotice(result, error.message || "Gemini couldn’t analyze this message. Please try again.", "error");
+    } finally {
+      setBusy(button, false);
+    }
   });
 
   const authModal = $("#auth-modal");

@@ -17,7 +17,7 @@ Then open `http://localhost:4173`.
 - **Public IP:** uses the ipwho.is public lookup API. Your public IP is sent to that provider only when you choose to run the check.
 - **Password strength:** evaluated in the browser; the password is not sent or saved.
 - **Domain details:** queries public RDAP and Cloudflare DNS-over-HTTPS endpoints.
-- **Phishing scan:** checks message text locally for common warning signs, including several common brand lookalike domains. It is a heuristic, not a guarantee.
+- **Phishing scan:** checks message text locally for common warning signs and, with consent, sends it to Gemini through an authenticated Supabase Edge Function for a second opinion. Messages aren’t saved by Cyberpal; remove sensitive details before submitting. Neither result guarantees safety.
 - **VirusTotal URL check:** submits a URL only after explicit consent, through an authenticated Supabase Edge Function. VirusTotal may share submitted URLs with its security partners.
 - **Cyberpal AI assistant:** sends chat messages to Gemini through an authenticated Supabase Edge Function. Chat messages are not saved by Cyberpal, but are sent to Google Gemini for a response. Avoid sharing sensitive information.
 - **Accounts and admin:** Supabase Auth handles passwords; account profiles use row-level security. The first admin is restricted to the verified email in `supabase-config.js` and `supabase/schema.sql`.
@@ -38,10 +38,10 @@ The public GitHub Pages site does not include backend credentials. Sign-up remai
 The Gemini API key must be stored as a Supabase Edge Function secret and never added to the website or this repository. Gemini usage may be subject to provider quotas or charges.
 
 1. Create a Gemini API key in Google AI Studio.
-2. Deploy `supabase/functions/cyberpal-ai-chat/index.ts` as a Supabase Edge Function named `cyberpal-ai-chat`.
+2. Deploy `supabase/functions/cyberpal-ai-chat/index.ts` to the existing Supabase Edge Function used by the site (`cyberpal_ai_chat`).
 3. In Supabase Edge Function secrets, add `GEMINI_API_KEY` with your Gemini API key.
 4. In the function settings, turn off **Verify JWT with legacy secret**. The function verifies the user's Supabase access token itself and requires a confirmed account.
-5. Sign in to Cyberpal and ask the assistant a question.
+5. Sign in with a confirmed account to use the assistant or request Gemini phishing analysis. The phishing checker sends a message only after you check its consent box and click **Scan message**.
 
 ## Enable VirusTotal URL checks
 

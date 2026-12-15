@@ -156,10 +156,11 @@
             <article class="tool-card phishing-card" id="phishing-tool">
               <div class="card-topline"><span class="card-icon icon-orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4.5M12 17h.01"/></svg></span><span class="card-number">04</span></div>
               <h3>Phishing check</h3>
-              <p>Look for common red flags in a suspicious email, text, or message.</p>
+              <p>Check a suspicious message for phishing clues with a quick local scan and Gemini analysis.</p>
               <label class="field-label" for="message-input">PASTE A MESSAGE</label>
-              <textarea id="message-input" rows="3" placeholder="Paste text here — remove any private details first..." spellcheck="false"></textarea>
-              <div class="phishing-actions"><span class="privacy-inline"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg> Stays in your browser</span><button class="button button-primary" id="phishing-check-button" type="button">Scan message <span aria-hidden="true">→</span></button></div>
+              <textarea id="message-input" rows="3" maxlength="4000" placeholder="Paste text here — remove personal or sensitive details first..." spellcheck="false"></textarea>
+              <label class="phishing-consent" for="phishing-gemini-consent"><input id="phishing-gemini-consent" type="checkbox" /><span>I agree to send this message to Gemini for analysis. Cyberpal doesn’t save it; avoid sharing personal or sensitive details.</span></label>
+              <div class="phishing-actions"><span class="privacy-inline">Local scan + Gemini AI</span><button class="button button-primary" id="phishing-check-button" type="button">Scan message <span aria-hidden="true">→</span></button></div>
               <div class="phishing-result" id="phishing-result" aria-live="polite"></div>
               <div class="vt-checker">
                 <div class="vt-checker-heading"><strong>VirusTotal link check</strong><span>URL reputation</span></div>
